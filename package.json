@@ -1,0 +1,26 @@
+{
+  "name": "kubernetes-pod-security-profile-transition-validator",
+  "version": "1.0.0",
+  "description": "Local, event-driven validator for Pod seccomp and AppArmor RuntimeDefault-to-Localhost transitions.",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "pod-security-transition": "./bin/validate-scenario.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate:example": "node bin/validate-scenario.js examples/transition-scenario.json",
+    "validate:recovery": "node bin/validate-scenario.js examples/node-recovery-scenario.json"
+  },
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "keywords": [
+    "kubernetes",
+    "seccomp",
+    "apparmor",
+    "security-profile",
+    "node-test"
+  ],
+  "license": "MIT"
+}

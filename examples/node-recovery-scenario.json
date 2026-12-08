@@ -1,0 +1,175 @@
+{
+  "transition": {
+    "from": "RuntimeDefault",
+    "to": "Localhost",
+    "scope": "pod-all-containers"
+  },
+  "pod": {
+    "name": "checkout",
+    "namespace": "production",
+    "securityContext": {},
+    "containers": [
+      {
+        "name": "api",
+        "image": "registry.example/checkout-api:1.4.0",
+        "securityContext": {
+          "seccompProfile": {
+            "type": "Localhost",
+            "localhostProfile": "seccomp/api.json"
+          },
+          "appArmorProfile": {
+            "type": "Localhost",
+            "localhostProfile": "localhost/api"
+          }
+        }
+      },
+      {
+        "name": "worker",
+        "image": "registry.example/checkout-worker:1.4.0",
+        "securityContext": {
+          "seccompProfile": {
+            "type": "Localhost",
+            "localhostProfile": "seccomp/worker.json"
+          },
+          "appArmorProfile": {
+            "type": "Localhost",
+            "localhostProfile": "localhost/worker"
+          }
+        }
+      }
+    ]
+  },
+  "node": {
+    "name": "node-recovery-12",
+    "runtime": {
+      "seccomp": {
+        "enabled": true,
+        "supportsRuntimeDefault": true,
+        "supportsLocalhost": true
+      },
+      "appArmor": {
+        "enabled": true,
+        "supportsRuntimeDefault": true,
+        "supportsLocalhost": true,
+        "loadedProfiles": ["localhost/api", "localhost/worker"]
+      }
+    },
+    "profileFiles": [
+      {
+        "kind": "seccomp",
+        "reference": "seccomp/api.json",
+        "path": "/var/lib/kubelet/seccomp/seccomp/api.json",
+        "version": "v1",
+        "content": {
+          "defaultAction": "SCMP_ACT_ERRNO",
+          "defaultErrnoRet": 1,
+          "architectures": ["SCMP_ARCH_X86_64"],
+          "syscalls": [
+            {
+              "names": ["read", "write", "openat", "close", "fstat", "mmap", "mprotect", "munmap", "brk", "rt_sigaction", "rt_sigprocmask", "ioctl", "socket", "connect", "sendto", "recvfrom", "bind", "listen", "accept4", "setsockopt", "getsockopt", "clone", "execve", "exit", "wait4", "kill", "uname", "fcntl", "fsync", "getdents64", "getcwd", "getpid", "gettid"],
+              "action": "SCMP_ACT_ALLOW"
+            },
+            {
+              "names": ["ptrace", "mount", "umount2", "bpf", "reboot", "init_module", "finit_module", "delete_module", "unshare", "setns", "clone3", "perf_event_open"],
+              "action": "SCMP_ACT_ERRNO"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "seccomp",
+        "reference": "seccomp/worker.json",
+        "path": "/var/lib/kubelet/seccomp/seccomp/worker.json",
+        "version": "v1",
+        "content": {
+          "defaultAction": "SCMP_ACT_ERRNO",
+          "defaultErrnoRet": 1,
+          "architectures": ["SCMP_ARCH_X86_64"],
+          "syscalls": [
+            {
+              "names": ["read", "write", "openat", "close", "fstat", "mmap", "mprotect", "munmap", "brk", "rt_sigaction", "rt_sigprocmask", "ioctl", "socket", "connect", "sendto", "recvfrom", "bind", "listen", "accept4", "setsockopt", "getsockopt", "clone", "execve", "exit", "wait4", "kill", "uname", "fcntl", "fsync", "getdents64", "getcwd", "getpid", "gettid"],
+              "action": "SCMP_ACT_ALLOW"
+            },
+            {
+              "names": ["ptrace", "mount", "umount2", "bpf", "reboot", "init_module", "finit_module", "delete_module", "unshare", "setns", "clone3", "perf_event_open"],
+              "action": "SCMP_ACT_ERRNO"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "appArmor",
+        "reference": "localhost/api",
+        "path": "/etc/apparmor.d/localhost/api",
+        "version": "v1",
+        "mode": "enforce",
+        "content": "profile localhost/api {\n  /usr/local/bin/api r,\n  /tmp/** rw,\n  network inet stream,\n}\n"
+      },
+      {
+        "kind": "appArmor",
+        "reference": "localhost/worker",
+        "path": "/etc/apparmor.d/localhost/worker",
+        "version": "v1",
+        "mode": "enforce",
+        "content": "profile localhost/worker {\n  /usr/local/bin/worker r,\n  /var/data/worker/** rw,\n  network inet stream,\n}\n"
+      }
+    ]
+  },
+  "capacity": {
+    "baseline": 100,
+    "limitDropRatio": 0.2,
+    "samples": [
+      { "at": "2026-12-09T01:00:20.000Z", "phase": "migration", "capacity": 95 },
+      { "at": "2026-12-09T01:02:00.000Z", "phase": "migration", "capacity": 90 }
+    ]
+  },
+  "scheduling": {
+    "baselineDelayMs": 300,
+    "upperBoundMs": 400,
+    "toleranceRatio": 0,
+    "recovered": [
+      { "at": "2026-12-09T01:05:10.000Z", "phase": "recovered", "delayMs": 320 }
+    ]
+  },
+  "events": [
+    {
+      "type": "pod-restart",
+      "at": "2026-12-09T01:00:10.000Z",
+      "reason": "Pod restarts while node profiles are at generation v1"
+    },
+    {
+      "type": "profile-synced",
+      "at": "2026-12-09T01:01:20.000Z",
+      "kind": "seccomp",
+      "profile": "seccomp/api.json",
+      "version": "v2",
+      "content": {
+        "defaultAction": "SCMP_ACT_ERRNO",
+        "defaultErrnoRet": 1,
+        "architectures": ["SCMP_ARCH_X86_64"],
+        "syscalls": [
+          {
+            "names": ["read", "write", "openat", "close", "fstat", "mmap", "mprotect", "munmap", "brk", "rt_sigaction", "rt_sigprocmask", "ioctl", "socket", "connect", "sendto", "recvfrom", "bind", "listen", "accept4", "setsockopt", "getsockopt", "clone", "execve", "exit", "wait4", "kill", "uname", "fcntl", "fsync", "getdents64", "getcwd", "getpid", "gettid"],
+            "action": "SCMP_ACT_ALLOW"
+          },
+          {
+            "names": ["ptrace", "mount", "umount2", "bpf", "reboot", "init_module", "finit_module", "delete_module", "unshare", "setns", "clone3", "perf_event_open"],
+            "action": "SCMP_ACT_ERRNO"
+          }
+        ]
+      },
+      "reason": "Node recovery delivers the revised api profile generation"
+    },
+    {
+      "type": "rollback",
+      "at": "2026-12-09T01:04:00.000Z",
+      "target": "RuntimeDefault",
+      "reason": "Old api Pod still references the expired v1 binding"
+    },
+    {
+      "type": "pod-restart",
+      "at": "2026-12-09T01:05:00.000Z",
+      "reason": "Recreate every container with RuntimeDefault after atomic rollback"
+    }
+  ]
+}
